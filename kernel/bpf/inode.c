@@ -353,7 +353,7 @@ static const struct inode_operations bpf_dir_iops = {
 	.unlink		= simple_unlink,
 };
 
-static int bpf_obj_do_pin(const char __user *pathname, void *raw,
+static int bpf_obj_do_pin(const char *pathname, void *raw,
 			  enum bpf_type type)
 {
 	struct dentry *dentry;
@@ -390,9 +390,14 @@ out:
 
 int bpf_obj_pin_user(u32 ufd, const char __user *pathname)
 {
+	char *pname;
 	enum bpf_type type;
 	void *raw;
 	int ret;
+
+	pname = getname(pathname);
+	if (IS_ERR(pname))
+		return PTR_ERR(pname);
 
 	raw = bpf_fd_probe_obj(ufd, &type);
 	if (IS_ERR(raw)) {
@@ -404,10 +409,11 @@ int bpf_obj_pin_user(u32 ufd, const char __user *pathname)
 	if (ret != 0)
 		bpf_any_put(raw, type);
 out:
+	putname(pname);
 	return ret;
 }
 
-static void *bpf_obj_do_get(const char __user *pathname,
+static void *bpf_obj_do_get(const char *pathname,
 			    enum bpf_type *type, int flags)
 {
 	struct inode *inode;
