@@ -194,13 +194,12 @@ asmlinkage int sys_execve(const char __user *filenamei,
 			  const char __user *const __user *envp, struct pt_regs *regs)
 {
 	int error;
-	struct filename *filename;
+	char * filename;
 
 	filename = getname(filenamei);
 	error = PTR_ERR(filename);
 	if (IS_ERR(filename))
 		goto out;
-	error = do_execve(filename->name, argv, envp, regs);
 
 #if defined CONFIG_SEC_RESTRICT_FORK
 	if(CHECK_ROOT_UID(current))
